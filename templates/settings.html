@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings</title>
+  <style>
+    :root { --bg: #f7f5ef; --fg: #202124; --muted: #666b73; --panel: #fff; --line: #dedbd2; --accent: #146c63; --danger: #9b1c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    a { color: var(--accent); }
+    .bar { display: flex; gap: 12px; align-items: center; }
+    .notice { margin: 0 0 16px; padding: 10px 12px; border-radius: 6px; background: #e8f4ef; color: #1d5a4f; }
+    .error { margin: 0 0 16px; padding: 10px 12px; border-radius: 6px; background: #fae7e7; color: var(--danger); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    section, .category { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+    .categories { display: grid; gap: 12px; }
+    .category header { margin-bottom: 12px; }
+    .category h2 { margin: 0; overflow-wrap: anywhere; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+    li:first-child { border-top: 0; }
+    .link-title { font-weight: 650; overflow-wrap: anywhere; }
+    .link-url { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+    form { display: grid; gap: 10px; }
+    .inline { display: flex; gap: 8px; align-items: end; }
+    label { display: grid; gap: 5px; color: var(--muted); font-weight: 600; }
+    input, select, button { min-height: 38px; border-radius: 6px; font: inherit; }
+    input, select { border: 1px solid #c9c5ba; padding: 7px 9px; background: white; color: #202124; width: 100%; }
+    button { border: 0; background: var(--accent); color: white; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+    button.danger { background: var(--danger); }
+    .side { display: grid; gap: 16px; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } header { align-items: start; } .inline { display: grid; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Settings</h1>
+      <div class="bar"><a href="/">Main page</a><a href="/logout">Logout</a></div>
+    </header>
+    {{if .Flash}}<p class="notice">{{.Flash}}</p>{{end}}
+    {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+    <div class="layout">
+      <div class="categories">
+        {{range .Store.Categories}}
+        <article class="category">
+          <header>
+            <h2>{{.Name}}</h2>
+            <form method="post" action="/settings/category/remove">
+              <input type="hidden" name="id" value="{{.ID}}">
+              <button class="danger" type="submit">Remove category</button>
+            </form>
+          </header>
+          {{$categoryID := .ID}}
+          {{if .Links}}
+          <ul>
+            {{range .Links}}
+            <li>
+              <div>
+                <div class="link-title">{{.Title}}</div>
+                <div class="link-url">{{.URL}}</div>
+              </div>
+              <form method="post" action="/settings/link/remove">
+                <input type="hidden" name="category_id" value="{{$categoryID}}">
+                <input type="hidden" name="link_id" value="{{.ID}}">
+                <button class="danger" type="submit">Remove</button>
+              </form>
+            </li>
+            {{end}}
+          </ul>
+          {{else}}<p>No links in this category.</p>{{end}}
+          <form method="post" action="/settings/link/add">
+            <input type="hidden" name="category_id" value="{{.ID}}">
+            <div class="inline">
+              <label>Title <input name="title" required></label>
+              <label>URL <input name="url" type="url" placeholder="https://example.com" required></label>
+              <button type="submit">Add link</button>
+            </div>
+          </form>
+        </article>
+        {{end}}
+      </div>
+      <aside class="side">
+        <section>
+          <h2>Add category</h2>
+          <form method="post" action="/settings/category/add">
+            <label>Name <input name="name" required></label>
+            <button type="submit">Add category</button>
+          </form>
+        </section>
+        <section>
+          <h2>Change password</h2>
+          <form method="post" action="/settings/password">
+            <label>New password <input type="password" name="password" minlength="8" required></label>
+            <label>Confirm password <input type="password" name="confirm" minlength="8" required></label>
+            <button type="submit">Change password</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

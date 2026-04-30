@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "Startpage",
+  "password_hash": "057ba03d6c44104863dc7361fe4578965d1887360f90a0895882e58a6248fc86",
+  "categories": [
+    {
+      "id": "q3_05owoqlmw",
+      "name": "Search",
+      "links": [
+        {
+          "id": "8colgipil4nl",
+          "title": "Google",
+          "url": "https://www.google.com"
+        },
+        {
+          "id": "_ader3ux3yaf",
+          "title": "DuckDuckGo",
+          "url": "https://duckduckgo.com"
+        }
+      ]
+    },
+    {
+      "id": "3aeujznumwf-",
+      "name": "Code",
+      "links": [
+        {
+          "id": "o73nqxn3txif",
+          "title": "GitHub",
+          "url": "https://github.com"
+        }
+      ]
+    }
+  ]
+}
